@@ -542,6 +542,12 @@ b'OPENDIME' (8 bytes)
 (pubkey of current sealed slot - 33 bytes)
 ```
 
+On SATSCARD 0.9.0, `check` authenticates the card but cannot prove that
+the sealed slot's deposit address belongs to it. The version in `status`
+is unauthenticated, so relying on it alone to skip slot verification
+allows a downgrade. See [Verifying a SATSCARD deposit address](best-practices.md#verifying-a-satscard-deposit-address)
+for guidance on legacy cards and caching verification results.
+
 The app verifies this signature and checks that the public key in
 use is the `card_pubkey` to prove it is talking to a genuine Coinkite
 card. The signatures of each certificate chain element are then

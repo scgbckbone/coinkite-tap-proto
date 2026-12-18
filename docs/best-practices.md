@@ -73,6 +73,37 @@ start at number one. So externally, they are 1..10 and internally
 0..9. When possible, it's best to say "the first slot" when talking
 about the QR code on the back and the default settings.
 
+### Verifying a SATSCARD deposit address
+
+Before displaying a sealed slot's deposit address as verified, perform
+these checks. Use a fresh random nonce for each command.
+
+1. Verify the `read` signature with the returned slot public key. Compute
+   the deposit address from that key and compare it with the address
+   fragments in `status`.
+2. Verify the card's certificate chain against a trusted factory root.
+   Use the certified card public key to verify the `check` signature over
+   the challenge including **the same slot public key** used in step 1.
+3. Verify the `derive` signature with the returned master public key.
+   Derive `m/0` from that key and the chain code, then confirm that the
+   resulting public key matches the slot public key from step 1.
+
+**Legacy firmware.** SATSCARD 0.9.0 omits the slot public key from `check`.
+Require slot verification by default. Never use `status.ver` alone to
+enable legacy mode or automatically retry a failed check without the slot
+key. If you support legacy cards, require an explicit opt-in. After a
+successful card-only check, tell the user that the card's identity was
+verified but its deposit address could not be confirmed.
+
+**Caching.** Within a session, reuse a successful slot verification only
+for the same certified card public key and slot public key. Repeat the
+check if either key changes. A card-only check never verifies a slot.
+
+The Python library currently selects legacy behavior automatically when
+`status.ver` is `0.9.0` and caches certificate verification per card
+object. A successful `get_address()` call alone does not guarantee that
+the card signed the current slot public key.
+
 
 ## TAPSIGNER
 
